@@ -62,6 +62,18 @@ def test_independent_invoices():
     assert len(first) == 2 and len(second) == 1
 
 
+# AI-assisted (ChatGPT Codex)
+def test_invoice_totals():
+    lines = [{"amount": 3000}, {"amount": 2500}]
+    assert billing.invoice_total(lines) == {
+        "subtotal": 5500, "discount": 275, "gst": 940, "total": 6165,
+    }
+    assert billing.invoice_total([{"amount": 4000}])["total"] == 4720
+    assert billing.invoice_total([]) == {
+        "subtotal": 0, "discount": 0, "gst": 0, "total": 0,
+    }
+
+
 # ALGORITHMS tests
 import csv
 
