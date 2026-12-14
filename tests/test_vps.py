@@ -47,6 +47,12 @@ def test_legacy_amounts():
         billing.parse_amount("Rs abc")
 
 
+# AI-assisted (ChatGPT Codex)
+def test_discount_boundaries():
+    amounts = [4999, 5000, 19999, 20000]
+    assert [billing.discount_percent(n) for n in amounts] == [0, 5, 5, 10]
+
+
 # ALGORITHMS tests
 import csv
 
