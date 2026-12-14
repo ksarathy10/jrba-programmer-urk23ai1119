@@ -26,6 +26,13 @@ def test_summary_command(capsys):
 # ---- my own tests below ----
 
 
+# AI-assisted (ChatGPT Codex)
+def test_weight_boundaries():
+    assert billing.round_up_kg(0.2) == 1
+    assert billing.round_up_kg(4) == 4
+    assert billing.round_up_kg(4.01) == 5
+
+
 # ALGORITHMS tests
 import csv
 
