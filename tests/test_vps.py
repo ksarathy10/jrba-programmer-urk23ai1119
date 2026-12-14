@@ -53,6 +53,15 @@ def test_discount_boundaries():
     assert [billing.discount_percent(n) for n in amounts] == [0, 5, 5, 10]
 
 
+# AI-assisted (ChatGPT Codex)
+def test_independent_invoices():
+    first = billing.add_line("Parcel VPS1001", 100)
+    second = billing.add_line("Parcel VPS1002", 90)
+    assert second == [{"description": "Parcel VPS1002", "amount": 90}]
+    assert billing.add_line("Extra", 10, first) is first
+    assert len(first) == 2 and len(second) == 1
+
+
 # ALGORITHMS tests
 import csv
 
