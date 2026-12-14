@@ -68,3 +68,105 @@ def test_disconnected_and_unknown(graph):
     assert shortest_route(graph, "Tiruchirappalli", "Rameswaram") == (None, [])
     with pytest.raises(ValueError, match="^Unknown town: Trichy$"):
         shortest_route(graph, "Trichy", "Madurai")
+
+
+# MODELS tests
+from models import (ExpressParcel, FragileParcel, Hub, InvalidStatusError,
+                    StandardParcel, make_parcel)
+
+
+# AI-assisted (ChatGPT Codex)
+@pytest.mark.parametrize("service,weight,kind,kg,price", [
+    ("standard", 2.5, StandardParcel, 3, 100),
+    (" EXPRESS ", 0.8, ExpressParcel, 1, 90),
+    ("fragile", 12, FragileParcel, 12, 305),
+    ("standard", 30, StandardParcel, 30, 640),
+    ("fragile", 0.4, FragileParcel, 1, 85),
+])
+def test_pricing(service, weight, kind, kg, price):
+    p = make_parcel("VPS1001", " A ", " Madurai ", weight, service)
+    assert type(p) is kind
+    assert p.billable_kg() == kg
+    assert p.charge() == price
+    assert p.to_dict() == {
+        "parcel_id": "VPS1001", "sender": "A", "destination": "Madurai",
+        "weight_kg": weight, "service": service.strip().lower(), "charge": price,
+    }
+
+
+def test_fragile_reuses_standard_price(monkeypatch):
+    assert issubclass(FragileParcel, StandardParcel)
+    monkeypatch.setattr(StandardParcel, "charge", lambda self: 123)
+    assert FragileParcel("VPS1003", "A", "B", 12).charge() == 148
+
+
+# AI-assisted (ChatGPT Codex)
+@pytest.mark.parametrize("weight", [0, 30.5, -2, True, False, "5", None,
+                                    float("nan"), float("inf")])
+def test_invalid_weight(weight):
+    with pytest.raises(ValueError, match="Weight"):
+        StandardParcel("VPS1001", "A", "B", weight)
+
+
+@pytest.mark.parametrize("bad_id", ["VPS12", "VPS12345", "vps1234", "VPS12AB", None])
+def test_invalid_id(bad_id):
+    with pytest.raises(ValueError, match="Parcel ID"):
+        StandardParcel(bad_id, "A", "B", 1)
+
+
+def test_missing_fields_and_unknown_service():
+    for sender, destination in [("  ", "B"), ("A", ""), ("A", None)]:
+        with pytest.raises(ValueError):
+            StandardParcel("VPS1001", sender, destination, 1)
+    with pytest.raises(ValueError, match="^Unknown service: overnight$"):
+        make_parcel("VPS1001", "A", "B", 1, "overnight")
+
+
+# AI-assisted (ChatGPT Codex)
+def test_delivery_history():
+    p = StandardParcel("VPS1001", "A", "Madurai", 2.5)
+    assert repr(p) == "StandardParcel('VPS1001', 'Madurai', 2.5 kg, BOOKED)"
+    with pytest.raises(InvalidStatusError):
+        p.mark_returned()
+    for _ in range(3):
+        p.advance()
+    for change in (p.advance, p.mark_returned):
+        with pytest.raises(InvalidStatusError):
+            change()
+    assert p.history == ["BOOKED", "IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED"]
+
+
+@pytest.mark.parametrize("steps", [1, 2])
+def test_returns(steps):
+    p = ExpressParcel("VPS1002", "A", "B", 1)
+    for _ in range(steps):
+        p.advance()
+    p.mark_returned()
+    for change in (p.advance, p.mark_returned):
+        with pytest.raises(InvalidStatusError):
+            change()
+    assert p.history == ["BOOKED", "IN_TRANSIT", "OUT_FOR_DELIVERY"][:steps+1] + ["RETURNED"]
+
+
+# AI-assisted (ChatGPT Codex)
+def test_hub():
+    hub = Hub("Tiruchirappalli")
+    assert len(hub) == hub.total_revenue() == 0
+    a = StandardParcel("VPS1001", "Sri Ganesh Stores", "Madurai", 2.5)
+    b = ExpressParcel("VPS1002", "Kaveri Textiles", "Thanjavur", 0.8)
+    c = FragileParcel("VPS1003", "Arul Pharma", "Karur", 12)
+    for p in (a, b, c):
+        hub.add(p)
+    with pytest.raises(ValueError, match="^Duplicate parcel id: VPS1002$"):
+        hub.add(StandardParcel("VPS1002", "A", "B", 2))
+    assert hub.find("VPS9999") is None
+    assert hub.find("VPS1002") is b
+    assert list(hub) == [a, b, c] and len(hub) == 3
+    assert hub.total_revenue() == 495
+    b.advance()
+    b.mark_returned()
+    assert hub.total_revenue() == 405
+    assert hub.count_by_status() == {"BOOKED": 2, "RETURNED": 1}
+    d = StandardParcel("VPS1000", "D", "Madurai", 1)
+    hub.add(d)
+    assert hub.parcels_for("Madurai") == [a, d]

@@ -108,3 +108,35 @@ def make_parcel(parcel_id, sender, destination, weight_kg, service):
     if key not in _SERVICES:
         raise ValueError(f"Unknown service: {service}")
     return _SERVICES[key](parcel_id, sender, destination, weight_kg)
+
+
+# AI-assisted (ChatGPT Codex)
+class Hub:
+    """Index parcels by ID while preserving booking order."""
+
+    def __init__(self, name):
+        self.name = name
+        self._parcels = {}
+
+    def add(self, parcel):
+        if parcel.parcel_id in self._parcels:
+            raise ValueError(f"Duplicate parcel id: {parcel.parcel_id}")
+        self._parcels[parcel.parcel_id] = parcel
+
+    def find(self, parcel_id):
+        return self._parcels.get(parcel_id)
+
+    def parcels_for(self, destination):
+        return [p for p in self if p.destination == destination]
+
+    def count_by_status(self):
+        return dict(Counter(p.status for p in self))
+
+    def total_revenue(self):
+        return sum(p.charge() for p in self if p.status != "RETURNED")
+
+    def __len__(self):
+        return len(self._parcels)
+
+    def __iter__(self):
+        return iter(self._parcels.values())
