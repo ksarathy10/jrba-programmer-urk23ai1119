@@ -170,3 +170,87 @@ def test_hub():
     d = StandardParcel("VPS1000", "D", "Madurai", 1)
     hub.add(d)
     assert hub.parcels_for("Madurai") == [a, d]
+
+
+# CLI tests
+import json
+
+
+
+BOOKINGS = "data/bookings.csv"
+
+
+# AI-assisted (ChatGPT Codex)
+def test_official_bookings():
+    hub, rejected = vps.load_bookings(BOOKINGS)
+    assert len(hub) == 11
+    assert [row["line"] for row in rejected] == [5, 9, 10, 12, 13, 18, 20]
+    assert all(row["reason"] for row in rejected)
+    assert rejected[1]["reason"] == "Duplicate parcel id: VPS1002"
+    assert rejected[3]["reason"] == "Unknown service: overnight"
+    assert hub.find("VPS1003").sender == "Arul Pharma"
+    assert hub.find("VPS1011").weight_kg == 9.1
+
+
+# AI-assisted (ChatGPT Codex)
+def test_custom_bookings(tmp_path):
+    source = tmp_path / "input.csv"
+    source.write_text(
+        'parcel_id,sender,destination,weight_kg,service\n'
+        'VPS0001,A,B,heavy,express\n\n'
+        ' VPS0001 ," A, Ltd ", B , 1 , STANDARD \n'
+        'VPS0002,A,B,1,express,extra\n'
+        'VPS0003,A,B,2,fragile\n', encoding="utf-8")
+    hub, rejected = vps.load_bookings(source)
+    assert [row["line"] for row in rejected] == [2, 5]
+    assert [p.parcel_id for p in hub] == ["VPS0001", "VPS0003"]
+    assert hub.find("VPS0001").sender == "A, Ltd"
+
+
+# AI-assisted (ChatGPT Codex)
+def test_exact_summary(capsys):
+    assert vps.main(["summary", BOOKINGS]) == 0
+    assert capsys.readouterr() == (
+        "Valid bookings: 11\nRejected rows: 7\nTotal charge: Rs 2085\n"
+        "By service: express=4, fragile=3, standard=4\n", "")
+
+
+# AI-assisted (ChatGPT Codex)
+def test_export(tmp_path, capsys):
+    output = tmp_path / "nested" / "report.json"
+    assert vps.main(["export", BOOKINGS, str(output)]) == 0
+    assert capsys.readouterr() == (f"Wrote {output} (11 parcels)\n", "")
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert set(report) == {"valid_count", "total_charge", "rejected", "parcels"}
+    assert report["valid_count"] == len(report["parcels"]) == 11
+    assert report["total_charge"] == 2085
+    assert report["rejected"] == vps.load_bookings(BOOKINGS)[1]
+    assert report["parcels"][0] == {
+        "parcel_id": "VPS1001", "sender": "Sri Ganesh Stores",
+        "destination": "Madurai", "service": "standard", "weight_kg": 2.5, "charge": 100,
+    }
+    assert [p["parcel_id"] for p in report["parcels"]] == [
+        f"VPS{n}" for n in (1001, 1002, 1003, 1005, 1006, 1008, 1011, 1012, 1013, 1014, 1016)
+    ]
+
+
+# AI-assisted (ChatGPT Codex)
+@pytest.mark.parametrize("args,code,message", [
+    (["route", "Tiruchirappalli", "Madurai"], 0, "Tiruchirappalli -> Dindigul -> Madurai (165 km)"),
+    (["route", "Tiruchirappalli", "Rameswaram"], 0, "No route from Tiruchirappalli to Rameswaram"),
+    (["route", "Trichy", "Madurai"], 1, "Error: Unknown town: Trichy"),
+    (["summary", "missing.csv"], 1, "Error: file not found: missing.csv"),
+    (["route", "A", "B", "--roads", "missing.csv"], 1, "Error: file not found: missing.csv"),
+])
+def test_cli_output(args, code, message, capsys):
+    assert vps.main(args) == code
+    expected = message + "\n"
+    assert capsys.readouterr() == (("", expected) if code else (expected, ""))
+
+
+# AI-assisted (ChatGPT Codex)
+def test_custom_roads(tmp_path, capsys):
+    roads = tmp_path / "roads.csv"
+    roads.write_text("from,to,km\nA,B,3\nB,C,5\nA,C,10\n", encoding="utf-8")
+    assert vps.main(["route", "C", "A", "--roads", str(roads)]) == 0
+    assert capsys.readouterr() == ("C -> B -> A (8 km)\n", "")
