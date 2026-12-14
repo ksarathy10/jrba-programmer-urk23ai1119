@@ -39,6 +39,14 @@ def test_larger_weight():
     assert billing.chargeable_weight(7.2, 10, 10, 10) == 8
 
 
+# AI-assisted (ChatGPT Codex)
+def test_legacy_amounts():
+    assert billing.parse_amount("Rs 1,250") == 1250
+    assert billing.parse_amount(" 980 ") == 980
+    with pytest.raises(ValueError):
+        billing.parse_amount("Rs abc")
+
+
 # ALGORITHMS tests
 import csv
 
