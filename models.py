@@ -9,7 +9,7 @@ class InvalidStatusError(Exception):
     """The requested change is unavailable in the current parcel status."""
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 class Parcel:
     """Hold common booking information and track delivery progress."""
 
@@ -74,7 +74,7 @@ class Parcel:
                 f"{self.weight_kg} kg, {self.status})")
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 class StandardParcel(Parcel):
     service = "standard"
 
@@ -82,7 +82,7 @@ class StandardParcel(Parcel):
         return 40 + 20 * self.billable_kg()
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 class ExpressParcel(Parcel):
     service = "express"
 
@@ -90,7 +90,7 @@ class ExpressParcel(Parcel):
         return 60 + 30 * self.billable_kg()
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 class FragileParcel(StandardParcel):
     service = "fragile"
 
@@ -98,10 +98,10 @@ class FragileParcel(StandardParcel):
         return super().charge() + 25
 
 
-# AI-assisted (ChatGPT Codex)
 _SERVICES = {cls.service: cls for cls in (StandardParcel, ExpressParcel, FragileParcel)}
 
 
+# AI-assisted (ChatGPT)
 def make_parcel(parcel_id, sender, destination, weight_kg, service):
     """Create a parcel from a service name with optional surrounding spaces."""
     key = service.strip().lower() if isinstance(service, str) else ""
@@ -110,7 +110,7 @@ def make_parcel(parcel_id, sender, destination, weight_kg, service):
     return _SERVICES[key](parcel_id, sender, destination, weight_kg)
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 class Hub:
     """Index parcels by ID while preserving booking order."""
 

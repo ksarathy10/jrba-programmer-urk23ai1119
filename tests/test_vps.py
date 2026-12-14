@@ -26,20 +26,18 @@ def test_summary_command(capsys):
 # ---- my own tests below ----
 
 
-# AI-assisted (ChatGPT Codex)
 def test_weight_boundaries():
     assert billing.round_up_kg(0.2) == 1
     assert billing.round_up_kg(4) == 4
     assert billing.round_up_kg(4.01) == 5
 
 
-# AI-assisted (ChatGPT Codex)
 def test_larger_weight():
     assert billing.chargeable_weight(2, 40, 30, 20) == 5
     assert billing.chargeable_weight(7.2, 10, 10, 10) == 8
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_legacy_amounts():
     assert billing.parse_amount("Rs 1,250") == 1250
     assert billing.parse_amount(" 980 ") == 980
@@ -47,13 +45,12 @@ def test_legacy_amounts():
         billing.parse_amount("Rs abc")
 
 
-# AI-assisted (ChatGPT Codex)
 def test_discount_boundaries():
     amounts = [4999, 5000, 19999, 20000]
     assert [billing.discount_percent(n) for n in amounts] == [0, 5, 5, 10]
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_independent_invoices():
     first = billing.add_line("Parcel VPS1001", 100)
     second = billing.add_line("Parcel VPS1002", 90)
@@ -62,7 +59,7 @@ def test_independent_invoices():
     assert len(first) == 2 and len(second) == 1
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_invoice_totals():
     lines = [{"amount": 3000}, {"amount": 2500}]
     assert billing.invoice_total(lines) == {
@@ -82,13 +79,13 @@ from algorithms import (binary_search, build_graph, find_duplicates, merge_sort,
                         shortest_route, top_k_heaviest)
 
 
-# AI-assisted (ChatGPT Codex)
 def test_search_boundaries():
     values = [3, 8, 15, 21, 34, 55]
     assert [binary_search(values, x) for x in values] == list(range(6))
     assert binary_search(values, 4) == binary_search([], 5) == -1
 
 
+# AI-assisted (ChatGPT)
 def test_merge_copy_and_stability():
     values = [42, 7, 19, 7, 3, 25]
     assert merge_sort(values) == [3, 7, 7, 19, 25, 42]
@@ -107,6 +104,7 @@ def test_duplicates():
     assert find_duplicates([]) == []
 
 
+# AI-assisted (ChatGPT)
 def test_weight_order():
     parcels = [("VPS1001", 2.5), ("VPS1002", 0.8), ("VPS1003", 12),
                ("VPS1005", 4.2), ("VPS1008", 6.75), ("VPS1011", 9.1),
@@ -116,7 +114,7 @@ def test_weight_order():
     assert top_k_heaviest(parcels[:2], 5) == ["VPS1001", "VPS1002"]
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 @pytest.fixture
 def graph():
     with open("data/roads.csv", newline="") as roads:
@@ -125,6 +123,7 @@ def graph():
         return build_graph([(a, b, int(km)) for a, b, km in rows])
 
 
+# AI-assisted (ChatGPT)
 @pytest.mark.parametrize("km,path", [
     (165, "Tiruchirappalli Dindigul Madurai"),
     (98, "Tiruchirappalli Thanjavur Kumbakonam"),
@@ -148,7 +147,7 @@ from models import (ExpressParcel, FragileParcel, Hub, InvalidStatusError,
                     StandardParcel, make_parcel)
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 @pytest.mark.parametrize("service,weight,kind,kg,price", [
     ("standard", 2.5, StandardParcel, 3, 100),
     (" EXPRESS ", 0.8, ExpressParcel, 1, 90),
@@ -173,7 +172,7 @@ def test_fragile_reuses_standard_price(monkeypatch):
     assert FragileParcel("VPS1003", "A", "B", 12).charge() == 148
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 @pytest.mark.parametrize("weight", [0, 30.5, -2, True, False, "5", None,
                                     float("nan"), float("inf")])
 def test_invalid_weight(weight):
@@ -187,6 +186,7 @@ def test_invalid_id(bad_id):
         StandardParcel(bad_id, "A", "B", 1)
 
 
+# AI-assisted (ChatGPT)
 def test_missing_fields_and_unknown_service():
     for sender, destination in [("  ", "B"), ("A", ""), ("A", None)]:
         with pytest.raises(ValueError):
@@ -195,7 +195,7 @@ def test_missing_fields_and_unknown_service():
         make_parcel("VPS1001", "A", "B", 1, "overnight")
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_delivery_history():
     p = StandardParcel("VPS1001", "A", "Madurai", 2.5)
     assert repr(p) == "StandardParcel('VPS1001', 'Madurai', 2.5 kg, BOOKED)"
@@ -209,6 +209,7 @@ def test_delivery_history():
     assert p.history == ["BOOKED", "IN_TRANSIT", "OUT_FOR_DELIVERY", "DELIVERED"]
 
 
+# AI-assisted (ChatGPT)
 @pytest.mark.parametrize("steps", [1, 2])
 def test_returns(steps):
     p = ExpressParcel("VPS1002", "A", "B", 1)
@@ -221,7 +222,7 @@ def test_returns(steps):
     assert p.history == ["BOOKED", "IN_TRANSIT", "OUT_FOR_DELIVERY"][:steps+1] + ["RETURNED"]
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_hub():
     hub = Hub("Tiruchirappalli")
     assert len(hub) == hub.total_revenue() == 0
@@ -253,7 +254,7 @@ import json
 BOOKINGS = "data/bookings.csv"
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_official_bookings():
     hub, rejected = vps.load_bookings(BOOKINGS)
     assert len(hub) == 11
@@ -265,7 +266,7 @@ def test_official_bookings():
     assert hub.find("VPS1011").weight_kg == 9.1
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_custom_bookings(tmp_path):
     source = tmp_path / "input.csv"
     source.write_text(
@@ -280,7 +281,7 @@ def test_custom_bookings(tmp_path):
     assert hub.find("VPS0001").sender == "A, Ltd"
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_exact_summary(capsys):
     assert vps.main(["summary", BOOKINGS]) == 0
     assert capsys.readouterr() == (
@@ -288,7 +289,7 @@ def test_exact_summary(capsys):
         "By service: express=4, fragile=3, standard=4\n", "")
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_export(tmp_path, capsys):
     output = tmp_path / "nested" / "report.json"
     assert vps.main(["export", BOOKINGS, str(output)]) == 0
@@ -307,7 +308,7 @@ def test_export(tmp_path, capsys):
     ]
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 @pytest.mark.parametrize("args,code,message", [
     (["route", "Tiruchirappalli", "Madurai"], 0, "Tiruchirappalli -> Dindigul -> Madurai (165 km)"),
     (["route", "Tiruchirappalli", "Rameswaram"], 0, "No route from Tiruchirappalli to Rameswaram"),
@@ -321,7 +322,7 @@ def test_cli_output(args, code, message, capsys):
     assert capsys.readouterr() == (("", expected) if code else (expected, ""))
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def test_custom_roads(tmp_path, capsys):
     roads = tmp_path / "roads.csv"
     roads.write_text("from,to,km\nA,B,3\nB,C,5\nA,C,10\n", encoding="utf-8")

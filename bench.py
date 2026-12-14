@@ -6,7 +6,7 @@ from time import perf_counter
 from algorithms import binary_search
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def main():
     rng = random.Random(42)
     print(f"{'n':>10} {'list (ms)':>12} {'binary (ms)':>12} {'set (ms)':>12}")

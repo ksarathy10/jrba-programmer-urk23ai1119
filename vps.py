@@ -11,7 +11,7 @@ from algorithms import build_graph, shortest_route
 from models import Hub, make_parcel
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def load_bookings(path):
     """Return valid bookings and rejection reasons with physical CSV line numbers."""
     hub = Hub("Tiruchirappalli")
@@ -40,7 +40,7 @@ def load_bookings(path):
     return hub, rejected
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def show_summary(hub, rejected):
     counts = Counter(p.service for p in hub)
     print(f"Valid bookings: {len(hub)}")
@@ -51,7 +51,7 @@ def show_summary(hub, rejected):
     ))
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def export_report(hub, rejected, output):
     report = {
         "valid_count": len(hub),
@@ -65,7 +65,7 @@ def export_report(hub, rejected, output):
     print(f"Wrote {output} ({len(hub)} parcels)")
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def show_route(start, end, roads):
     with open(roads, encoding="utf-8-sig", newline="") as source:
         reader = csv.reader(source)
@@ -86,7 +86,7 @@ def show_route(start, end, roads):
         print(f"{' -> '.join(towns)} ({km} km)")
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def main(argv=None):
     """Run one command and return its exit code."""
     parser = argparse.ArgumentParser(description=__doc__)

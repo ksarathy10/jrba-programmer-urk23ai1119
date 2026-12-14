@@ -3,7 +3,7 @@
 import heapq
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def binary_search(sorted_items, target):
     """Return the target's index in ascending order, or -1 if absent."""
     low, high = 0, len(sorted_items) - 1
@@ -18,7 +18,7 @@ def binary_search(sorted_items, target):
     return -1
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def merge_sort(items, key=None):
     """Return a new, stably sorted list in ascending key order."""
     if len(items) < 2:
@@ -43,7 +43,7 @@ def merge_sort(items, key=None):
     return merged
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def find_duplicates(ids):
     """Return repeated parcel IDs once each, in alphabetical order."""
     seen = set()
@@ -66,7 +66,7 @@ def find_duplicates(ids):
     return result
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def top_k_heaviest(parcels, k):
     """Return up to k parcel IDs by descending weight, then ascending ID."""
     if k <= 0:
@@ -75,7 +75,7 @@ def top_k_heaviest(parcels, k):
     return [parcel_id for parcel_id, weight in ranked]
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def build_graph(rows):
     """Build a two-way map of towns and road distances."""
     graph = {}
@@ -85,7 +85,7 @@ def build_graph(rows):
     return graph
 
 
-# AI-assisted (ChatGPT Codex)
+# AI-assisted (ChatGPT)
 def shortest_route(graph, start, end):
     """Use Dijkstra's algorithm to return (km, path) or (None, []) if disconnected."""
     for town in (start, end):
