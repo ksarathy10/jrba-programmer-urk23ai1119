@@ -33,6 +33,12 @@ def test_weight_boundaries():
     assert billing.round_up_kg(4.01) == 5
 
 
+# AI-assisted (ChatGPT Codex)
+def test_larger_weight():
+    assert billing.chargeable_weight(2, 40, 30, 20) == 5
+    assert billing.chargeable_weight(7.2, 10, 10, 10) == 8
+
+
 # ALGORITHMS tests
 import csv
 
